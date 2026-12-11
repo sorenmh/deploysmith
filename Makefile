@@ -1,4 +1,4 @@
-.PHONY: build build-smithd build-forge build-smithctl test lint clean help docker-lint docker-test docker-build docker-build-smithd docker-build-forge docker-build-smithctl docker-build-tf-runner print-tf-runner-tag
+.PHONY: build build-smithd build-forge build-smithctl install uninstall test lint clean help docker-lint docker-test docker-build docker-build-smithd docker-build-forge docker-build-smithctl docker-build-tf-runner print-tf-runner-tag
 
 # Default target
 .DEFAULT_GOAL := help
@@ -27,6 +27,20 @@ build-smithctl: ## Build smithctl CLI
 	CGO_ENABLED=0 go build -o bin/smithctl \
 		-ldflags "-X github.com/sorenmh/deploysmith/internal/smithctl/cmd.Version=dev -X github.com/sorenmh/deploysmith/internal/smithctl/cmd.GitCommit=$$(git rev-parse --short HEAD 2>/dev/null || echo 'unknown') -X github.com/sorenmh/deploysmith/internal/smithctl/cmd.BuildTime=$$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
 		./cmd/smithctl
+
+# Install the CLI binaries (forge, smithctl) into a directory on your PATH.
+# Override with e.g. `make install BINDIR=/usr/local/bin` (may need sudo).
+BINDIR ?= $(HOME)/.local/bin
+
+install: build-forge build-smithctl ## Build and install the CLIs (forge, smithctl) into BINDIR (default ~/.local/bin)
+	@mkdir -p $(BINDIR)
+	rm -f $(BINDIR)/forge $(BINDIR)/smithctl
+	install -m 0755 bin/forge bin/smithctl $(BINDIR)/
+	@echo "Installed forge and smithctl to $(BINDIR)"
+	@case ":$$PATH:" in *":$(BINDIR):"*) ;; *) echo "Warning: $(BINDIR) is not in your PATH";; esac
+
+uninstall: ## Remove the installed CLIs from BINDIR
+	rm -f $(BINDIR)/forge $(BINDIR)/smithctl
 
 # Docker — mirrors CI exactly. Lint and test cover the whole repo (Dockerfile.smithd).
 REGISTRY ?= ghcr.io/sorenmh

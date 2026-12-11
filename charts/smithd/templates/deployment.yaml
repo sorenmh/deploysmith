@@ -67,14 +67,19 @@ spec:
               name: {{ include "smithd.secretName" . }}
               key: slack-webhook-url
               optional: true
-        # A PostgreSQL DSN holds a password, so it is kept in the secret;
+        # A PostgreSQL DSN holds a password, so it is kept in a secret;
         # when set it takes precedence over config.database.dsn
         - name: DB_DSN
           valueFrom:
             secretKeyRef:
+              {{- if .Values.secrets.databaseDsnSecret.name }}
+              name: {{ .Values.secrets.databaseDsnSecret.name }}
+              key: {{ .Values.secrets.databaseDsnSecret.key | default "uri" }}
+              {{- else }}
               name: {{ include "smithd.secretName" . }}
               key: database-dsn
               optional: true
+              {{- end }}
         - name: VAPID_PUBLIC_KEY
           valueFrom:
             secretKeyRef:

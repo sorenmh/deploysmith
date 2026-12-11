@@ -369,6 +369,14 @@ secrets:
   # set config.database.driver to postgres.
   databaseDsn: ""
 
+  # Read the DSN from another, existing Secret instead (e.g. one an
+  # ExternalSecret fills from OpenBao). Takes precedence over databaseDsn and
+  # over the database-dsn key of the main secret. The pod will not start if the
+  # secret or key is missing.
+  databaseDsnSecret:
+    name: ""
+    key: uri
+
   # Web Push notifications to the installed web UI (optional). Generate the
   # pair with `smithd vapid-keys`.
   vapid:

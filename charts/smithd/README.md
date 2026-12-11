@@ -144,6 +144,13 @@ secrets:
   # Kept in the Secret rather than the ConfigMap, since it holds a password
   databaseDsn: "postgres://user:pass@host:5432/smithd?sslmode=require"
 
+# Or keep the DSN in a Secret that already exists (e.g. synced from OpenBao)
+# and leave databaseDsn empty:
+#   secrets:
+#     databaseDsnSecret:
+#       name: smithd-db
+#       key: uri       # default
+
 # No local file needed with postgres — turn off the PVC
 persistence:
   enabled: false
